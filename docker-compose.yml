@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongodb:27017/auth-service
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - FIREBASE_PROJECT_ID=your-project-id
+      - FIREBASE_PRIVATE_KEY=your-private-key
+      - FIREBASE_CLIENT_EMAIL=your-client-email
+      - MAILJET_API_KEY=your-api-key
+      - MAILJET_API_SECRET=your-api-secret
+      - JWT_SECRET=your-jwt-secret
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - auth-network
+
+  mongodb:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=auth-service
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - auth-network
+
+  redis:
+    image: redis:6.2-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - auth-network
+
+  # Optional: MongoDB Express for database management
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_MONGODB_PORT=27017
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=
+      - ME_CONFIG_MONGODB_URL=mongodb://mongodb:27017/
+    depends_on:
+      - mongodb
+    networks:
+      - auth-network
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  auth-network:
+    driver: bridge
+
